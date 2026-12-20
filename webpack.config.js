@@ -43,6 +43,11 @@ module.exports = (env, argv) => {
     resolve: {
       extensions: ['.ts', '.js'],
       alias: family,
+      // ⚠️ alias 到兄弟仓库目录后，webpack 默认按 `browser` 字段命中的是**打包好的 UMD**
+      // （`dist/index.umd.js`）—— 单文件 UMD 摇不了树，整库 84 个组件会一起进产物。
+      // 把 `module` 放第一位，命中 ESM 产物（`dist/index.mjs`），
+      // 配合各包的 `sideEffects` 声明只打用到的组件。
+      mainFields: ['module', 'main'],
     },
     module: {
       rules: [
